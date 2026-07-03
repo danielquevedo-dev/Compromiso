@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>PLANIFICA · Mi Compromiso de Ahorro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --azul:#144693; --azul-osc:#0E3470; --azul-cl:#1B57B0;
+  --grafito:#35383D; --acero:#97B3CB; --niebla:#D8D8E6;
+  --gris:#838589; --suave:#F0F4FB; --linea:#E3E6EC;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+body{
+  font-family:'Montserrat',sans-serif;color:var(--grafito);
+  background:#fff;font-size:15px;line-height:1.6;
+  min-height:100vh;display:flex;flex-direction:column;
+}
+.app{max-width:480px;margin:0 auto;width:100%;flex:1;display:flex;flex-direction:column;}
+
+.topbar{
+  background:linear-gradient(150deg,var(--azul-osc),var(--azul) 70%);
+  padding:16px 22px 14px;display:flex;align-items:center;justify-content:space-between;
+}
+.topbar img{height:30px;}
+.topbar .fase{
+  font-size:9.5px;letter-spacing:.18em;text-transform:uppercase;
+  color:#AFC8E8;font-weight:600;text-align:right;line-height:1.4;
+}
+.progress{height:3px;background:var(--niebla);}
+.progress>div{height:100%;background:var(--azul);width:0%;transition:width .4s ease;}
+
+.screen{display:none;padding:30px 24px 40px;flex:1;animation:fade .35s ease;}
+.screen.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
+
+.eyebrow{font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--azul);font-weight:600;margin-bottom:12px;}
+h1{font-size:23px;font-weight:600;line-height:1.28;letter-spacing:-.01em;margin-bottom:14px;}
+h1 em{font-style:normal;color:var(--azul);}
+p.sub{color:#4A4E55;font-weight:300;font-size:14.5px;margin-bottom:24px;}
+.privado{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--suave);border-left:3px solid var(--azul);
+  padding:10px 14px;font-size:12px;color:var(--grafito);
+  margin-bottom:24px;font-weight:500;
+}
+
+label.field{display:block;font-size:12px;font-weight:600;margin:20px 0 8px;letter-spacing:.02em;}
+.money-wrap{position:relative;}
+.money-wrap span{
+  position:absolute;left:16px;top:50%;transform:translateY(-50%);
+  font-weight:600;color:var(--gris);font-size:16px;
+}
+input[type=number]{
+  width:100%;padding:15px 16px 15px 48px;font-family:'Montserrat';
+  font-size:20px;font-weight:600;color:var(--grafito);
+  border:1.5px solid var(--linea);background:#fff;outline:none;-moz-appearance:textfield;
+}
+input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;}
+input[type=number]:focus{border-color:var(--azul);}
+
+.slider-block{margin:24px 0 8px;}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px;}
+.slider-head .pct{font-size:34px;font-weight:600;color:var(--azul);font-variant-numeric:tabular-nums;}
+.slider-head .lbl{font-size:11px;color:var(--gris);text-transform:uppercase;letter-spacing:.14em;font-weight:600;max-width:60%;}
+input[type=range]{-webkit-appearance:none;width:100%;height:4px;background:var(--niebla);outline:none;}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none;width:26px;height:26px;border-radius:50%;
+  background:var(--azul);cursor:pointer;border:3px solid #fff;
+  box-shadow:0 1px 6px rgba(20,70,147,.4);
+}
+input[type=range]::-moz-range-thumb{
+  width:22px;height:22px;border-radius:50%;background:var(--azul);
+  cursor:pointer;border:3px solid #fff;box-shadow:0 1px 6px rgba(20,70,147,.4);
+}
+.calc{margin-top:16px;padding:16px 18px;background:var(--suave);display:flex;justify-content:space-between;align-items:center;}
+.calc .k{font-size:11.5px;color:var(--gris);font-weight:500;max-width:55%;}
+.calc .v{font-size:22px;font-weight:600;color:var(--azul);font-variant-numeric:tabular-nums;}
+
+.opt{
+  display:block;width:100%;text-align:left;background:#fff;
+  border:1.5px solid var(--linea);padding:15px 17px;margin-bottom:11px;
+  font-family:'Montserrat';font-size:13.5px;line-height:1.5;color:var(--grafito);
+  cursor:pointer;transition:border-color .15s;
+}
+.opt .letter{display:inline-block;font-weight:600;color:var(--azul);margin-right:6px;}
+.opt.sel{border-color:var(--azul);background:var(--suave);}
+.opt strong{font-weight:600;}
+.opt-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:6px;}
+.opt-grid .opt{text-align:center;padding:14px 6px;font-weight:600;margin-bottom:0;}
+
+.btn{
+  display:block;width:100%;padding:17px;margin-top:26px;
+  background:var(--azul);color:#fff;border:none;
+  font-family:'Montserrat';font-size:14px;font-weight:600;letter-spacing:.04em;
+  cursor:pointer;text-transform:uppercase;
+}
+.btn:active{background:var(--azul-osc);}
+.btn.ghost{background:#fff;color:var(--azul);border:1.5px solid var(--azul);}
+.btn:disabled{background:var(--niebla);color:var(--gris);cursor:not-allowed;}
+.hint{font-size:11.5px;color:var(--gris);margin-top:14px;text-align:center;}
+.backlink{
+  display:inline-block;font-size:12px;font-weight:600;color:var(--azul);
+  margin-bottom:16px;cursor:pointer;background:none;border:none;font-family:'Montserrat';
+}
+
+.pause{
+  background:linear-gradient(160deg,var(--azul-osc),var(--azul) 60%,var(--azul-cl));
+  color:#fff;flex:1;display:flex;flex-direction:column;justify-content:center;
+  text-align:center;padding:40px 30px;min-height:70vh;
+}
+.pause .mark{font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#AFC8E8;font-weight:600;margin-bottom:20px;}
+.pause h2{font-size:26px;font-weight:600;line-height:1.3;margin-bottom:16px;}
+.pause p{color:rgba(255,255,255,.85);font-weight:300;font-size:15px;max-width:310px;margin:0 auto 30px;}
+.pause input{
+  max-width:200px;margin:0 auto 14px;display:block;text-align:center;
+  padding:14px;font-size:24px;font-weight:600;letter-spacing:.3em;
+  border:none;font-family:'Montserrat';color:var(--azul);width:100%;
+}
+.pause .btn{background:#fff;color:var(--azul);max-width:280px;margin:0 auto;}
+.err{color:#FFD9D9;font-size:12px;margin-bottom:14px;display:none;}
+.iso{margin:0 auto 30px;display:flex;align-items:center;gap:10px;justify-content:center;}
+.iso .ln{width:34px;height:2px;background:#fff;}
+.iso .dt{width:5px;height:5px;border-radius:50%;background:#fff;}
+.iso .pl{position:relative;width:12px;height:12px;}
+.iso .pl::before,.iso .pl::after{content:'';position:absolute;background:#fff;}
+.iso .pl::before{left:5px;top:0;width:2px;height:12px;}
+.iso .pl::after{left:0;top:5px;width:12px;height:2px;}
+
+.ruta{
+  display:inline-block;background:var(--azul);color:#fff;
+  font-size:10px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;
+  padding:6px 12px;margin-bottom:16px;
+}
+
+/* Resumen de momentos */
+.journey{border-top:2px solid var(--azul);margin:20px 0 26px;}
+.jrow{display:grid;grid-template-columns:118px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid var(--linea);font-size:12.5px;align-items:start;}
+.jrow .jk{font-size:10px;letter-spacing:.12em;text-transform:uppercase;font-weight:600;color:var(--azul);padding-top:2px;}
+.jrow .jv{color:#4A4E55;}
+
+.card-preview{margin:22px 0 8px;width:100%;}
+.card-preview img{width:100%;height:auto;display:block;box-shadow:0 8px 32px rgba(20,70,147,.18);}
+.reto{border:1.5px solid var(--azul);padding:18px;margin-top:20px;font-size:13.5px;line-height:1.55;}
+.reto strong{color:var(--azul);}
+
+footer{
+  text-align:center;padding:18px;font-size:9.5px;color:var(--gris);
+  letter-spacing:.14em;text-transform:uppercase;font-weight:500;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <img src="data:image/png;base64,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" alt="PLANIFICA" id="logoImg">
+    <div class="fase" id="faseLabel">Momento 1<br>Diagnóstico privado</div>
+  </div>
+  <div class="progress"><div id="bar"></div></div>
+
+  <!-- ============ MOMENTO 1 · PRIVADO ============ -->
+  <div class="screen active" id="s0">
+    <div class="eyebrow">Activación Bienestar Financiero</div>
+    <h1>Lo que respondas en esta primera parte <em>solo lo ves tú.</em></h1>
+    <p class="sub">Esta herramienta no envía tus datos a ningún servidor ni los comparte con tu empresa. Todo queda en tu celular. Responde con total honestidad: nadie te está mirando.</p>
+    <div class="privado">Privado · Sin registro · Sin envío de datos</div>
+    <button class="btn" onclick="go('s1')">Comenzar</button>
+  </div>
+
+  <div class="screen" id="s1">
+    <div class="eyebrow">Momento 1 · Privado — 1 de 3</div>
+    <h1>¿Cuánto recibirás de gratificación?</h1>
+    <p class="sub">Un estimado es suficiente. Si no lo sabes exacto, usa tu sueldo bruto mensual como referencia.</p>
+    <label class="field">Gratificación estimada</label>
+    <div class="money-wrap"><span>S/</span><input type="number" id="inGrati" inputmode="numeric" placeholder="4,500" min="0"></div>
+    <button class="btn" onclick="valGrati()">Continuar</button>
+  </div>
+
+  <div class="screen" id="s2">
+    <div class="eyebrow">Momento 1 · Privado — 2 de 3</div>
+    <h1>Sé honesto: ¿cuánto de ese dinero <em>ya tiene destino?</em></h1>
+    <p class="sub">Deudas por pagar, compras ya decididas, cuotas que vencen, promesas hechas. La cifra real, no la ideal.</p>
+    <div class="slider-block">
+      <div class="slider-head"><span class="lbl">Ya comprometido</span><span class="pct" id="pctComp">50%</span></div>
+      <input type="range" id="slComp" min="0" max="100" value="50" step="5" oninput="updComp()">
+      <div class="calc"><span class="k">Eso equivale a</span><span class="v" id="montoComp">S/ 0</span></div>
+      <div class="calc" style="background:#fff;border:1.5px solid var(--linea);"><span class="k">Te quedaría libre</span><span class="v" id="montoLibre">S/ 0</span></div>
+    </div>
+    <button class="btn" onclick="go('s3')">Continuar</button>
+  </div>
+
+  <div class="screen" id="s3">
+    <div class="eyebrow">Momento 1 · Privado — 3 de 3</div>
+    <h1>Con el dinero libre que te queda, ¿qué harías <em>hoy?</em></h1>
+    <p class="sub">Tu primera reacción, sin pensarlo demasiado. Nadie verá esta respuesta — pero quedará guardada para compararla al final.</p>
+    <button class="opt" onclick="setSel(this,'s3','react','A')"><span class="letter">A</span>Lo dejo en mi cuenta de siempre y voy viendo qué hago con él.</button>
+    <button class="opt" onclick="setSel(this,'s3','react','B')"><span class="letter">B</span>Lo uso en algo que llevo tiempo queriendo — también me lo merezco.</button>
+    <button class="opt" onclick="setSel(this,'s3','react','C')"><span class="letter">C</span>Muevo una parte a otra cuenta antes de que se mezcle con mi gasto del mes.</button>
+    <button class="btn" id="btnS3" onclick="go('pause')" disabled>Guardar mi respuesta privada</button>
+  </div>
+
+  <!-- ============ GATE ============ -->
+  <div class="screen" id="pause" style="padding:0;">
+    <div class="pause">
+      <div class="iso"><div class="ln"></div><div class="dt"></div><div class="dt"></div><div class="dt"></div><div class="pl"></div></div>
+      <div class="mark">Respuesta privada guardada</div>
+      <h2>Detente aquí.</h2>
+      <p>Bloquea el celular y trabaja con tu isla. El facilitador anunciará un código cuando sea momento de registrar la decisión de tu grupo.</p>
+      <input type="number" id="inCode" inputmode="numeric" placeholder="····">
+      <div class="err" id="codeErr">Código incorrecto — espera la señal del facilitador.</div>
+      <button class="btn" onclick="valCode()">Continuar →</button>
+    </div>
+  </div>
+
+  <!-- ============ MOMENTO 2 · DECISIÓN DE ISLA ============ -->
+  <div class="screen" id="g1">
+    <div class="eyebrow">Momento 2 · Decisión de tu isla</div>
+    <h1>Registren lo que su isla <em>decidió en grupo.</em></h1>
+    <p class="sub">Esta respuesta es la de tu mesa, no la tuya. Quedará guardada junto a tu respuesta privada — al final verás ambas.</p>
+    <label class="field">¿En qué isla estás?</label>
+    <div class="opt-grid">
+      <button class="opt" onclick="setSel(this,'g1grid','isla','Isla 1 · S/ 4,200')">Isla 1</button>
+      <button class="opt" onclick="setSel(this,'g1grid','isla','Isla 2 · S/ 4,500')">Isla 2</button>
+      <button class="opt" onclick="setSel(this,'g1grid','isla','Isla 3 · S/ 4,800')">Isla 3</button>
+    </div>
+    <label class="field">¿Qué camino eligió tu isla?</label>
+    <button class="opt" onclick="setSel(this,'g1opt','grupo','A · Pagar la tarjeta completa')"><span class="letter">A</span>Pagar la tarjeta completa y con el resto ir viendo, poco a poco.</button>
+    <button class="opt" onclick="setSel(this,'g1opt','grupo','B · Evento familiar + darse un gusto')"><span class="letter">B</span>Apartar para el compromiso familiar y darse un gusto con el resto.</button>
+    <button class="opt" onclick="setSel(this,'g1opt','grupo','C · Apartar un % antes de gastar')"><span class="letter">C</span>Transferir primero un % fijo a una cuenta aparte; con lo que queda, decidir lo demás.</button>
+    <button class="btn" id="btnG1" onclick="go('g2')" disabled>Registrar decisión de la isla</button>
+  </div>
+
+  <!-- ============ MOMENTO 3 · EMERGENCIA ============ -->
+  <div class="screen" id="g2">
+    <button class="backlink" onclick="go('g1')">← Corregir la decisión de mi isla</button>
+    <div class="eyebrow">Momento 3 · La vida real llegó</div>
+    <h1>¿Qué carta de emergencia <em>les tocó?</em></h1>
+    <button class="opt" onclick="setSel(this,'g2card','emerg',['Cortocircuito en la cocina','S/ 3,500'])"><span class="letter">01</span>Cortocircuito en la cocina — <strong>S/ 3,500</strong></button>
+    <button class="opt" onclick="setSel(this,'g2card','emerg',['El auto no enciende','S/ 3,800'])"><span class="letter">02</span>El auto no enciende — <strong>S/ 3,800</strong></button>
+    <button class="opt" onclick="setSel(this,'g2card','emerg',['Choque con fuga del responsable','S/ 2,900'])"><span class="letter">03</span>Choque con fuga — <strong>S/ 2,900</strong></button>
+    <button class="opt" onclick="setSel(this,'g2card','emerg',['Emergencia dental impostergable','S/ 3,000'])"><span class="letter">04</span>Emergencia dental — <strong>S/ 3,000</strong></button>
+    <button class="opt" onclick="setSel(this,'g2card','emerg',['La laptop dejó de funcionar','S/ 3,600'])"><span class="letter">05</span>La laptop murió — <strong>S/ 3,600</strong></button>
+    <button class="opt" onclick="setSel(this,'g2card','emerg',['Familiar hospitalizado','S/ 3,400'])"><span class="letter">06</span>Familiar hospitalizado — <strong>S/ 3,400</strong></button>
+    <label class="field" style="margin-top:26px;">Con la decisión que ya tomaron, ¿de dónde sale esta plata?</label>
+    <button class="opt" onclick="setSel(this,'g2src','fuente','Del monto que apartamos')"><span class="letter">·</span>Del monto que apartamos — el fondo respondió.</button>
+    <button class="opt" onclick="setSel(this,'g2src','fuente','Tarjeta de crédito')"><span class="letter">·</span>Tarjeta de crédito — el golpe se financia con interés.</button>
+    <button class="opt" onclick="setSel(this,'g2src','fuente','Préstamo de familia o amigos')"><span class="letter">·</span>Préstamo de familia o amigos.</button>
+    <button class="opt" onclick="setSel(this,'g2src','fuente','Recortando todo el resto del mes')"><span class="letter">·</span>Recortando y rematando el resto del mes.</button>
+    <button class="opt" onclick="setSel(this,'g2src','fuente','Honestamente, no sabemos')"><span class="letter">·</span>Honestamente, no sabemos.</button>
+    <button class="btn" id="btnG2" onclick="go('bridge')" disabled>Registrar cómo lo resolvimos</button>
+    <p class="hint">Pueden volver a editar estas respuestas antes del compromiso final.</p>
+  </div>
+
+  <!-- Puente hacia compromiso -->
+  <div class="screen" id="bridge">
+    <div class="eyebrow">Momentos 1, 2 y 3 guardados</div>
+    <h1>Hasta aquí, la historia de hoy:</h1>
+    <div class="journey" id="journeyMini"></div>
+    <p class="sub">Cuando el facilitador lo indique, pasa al último momento: tu compromiso personal. Es individual — ya no es de la isla, es tuyo.</p>
+    <button class="btn ghost" onclick="go('g2')">← Editar emergencia o fuente</button>
+    <button class="btn" onclick="calcRuta()">Ir a mi compromiso personal →</button>
+  </div>
+
+  <!-- ============ MOMENTO 4 · COMPROMISO ============ -->
+  <div class="screen" id="s4">
+    <div class="eyebrow">Momento 4 · Mi compromiso personal</div>
+    <div class="ruta" id="rutaBadge">Ruta A</div>
+    <h1 id="rutaTitle"></h1>
+    <p class="sub" id="rutaDesc"></p>
+
+    <div id="blockPct" style="display:none;">
+      <div class="slider-block">
+        <div class="slider-head"><span class="lbl" id="lblBase">De tu gratificación</span><span class="pct" id="pctAhorro">10%</span></div>
+        <input type="range" id="slAhorro" min="5" max="40" value="10" step="5" oninput="updAhorro()">
+        <div class="calc"><span class="k">Tu fondo arranca con</span><span class="v" id="montoAhorro">S/ 0</span></div>
+      </div>
+      <p class="hint">Regla "primero me pago a mí": la transferencia se hace el mismo día del abono, antes de gastar un sol.</p>
+    </div>
+
+    <div id="blockC" style="display:none;">
+      <button class="opt" onclick="setModoC(this,'dic')"><span class="letter">1</span><strong>Diciembre, decidido hoy.</strong> Programo desde ya un % de mi próxima gratificación. La decisión más fácil es sobre dinero que aún no llega.</button>
+      <button class="opt" onclick="setModoC(this,'cuota')"><span class="letter">2</span><strong>Redirijo la cuota liberada.</strong> Si esta gratificación cancela una deuda, la cuota mensual que dejo de pagar se convierte en mi ahorro desde agosto.</button>
+      <div id="cDic" style="display:none;">
+        <div class="slider-block">
+          <div class="slider-head"><span class="lbl">De mi grati de diciembre</span><span class="pct" id="pctDic">10%</span></div>
+          <input type="range" id="slDic" min="5" max="40" value="10" step="5" oninput="updDic()">
+          <div class="calc"><span class="k">Compromiso programado</span><span class="v" id="montoDic">S/ 0</span></div>
+        </div>
+      </div>
+      <div id="cCuota" style="display:none;">
+        <label class="field">Cuota mensual que dejaré de pagar</label>
+        <div class="money-wrap"><span>S/</span><input type="number" id="inCuota" inputmode="numeric" placeholder="350" min="0" oninput="updCuota()"></div>
+        <div class="calc"><span class="k">Ahorro mensual desde agosto</span><span class="v" id="montoCuota">S/ 0</span></div>
+      </div>
+    </div>
+
+    <button class="btn" id="btnCommit" onclick="genCard()">Sellar mi compromiso</button>
+  </div>
+
+  <!-- ============ FINAL ============ -->
+  <div class="screen" id="s5">
+    <div class="eyebrow">Compromiso sellado</div>
+    <h1>Este número ahora existe.</h1>
+    <p class="sub" id="contraste"></p>
+    <div class="journey" id="journeyFull"></div>
+    <div class="card-preview"><img id="cardImg" alt="Mi tarjeta de compromiso"></div>
+    <p class="hint">¿No se guardó con el botón? <strong>Mantén presionada la tarjeta</strong> y elige "Guardar imagen".</p>
+    <button class="btn" onclick="guardar()">Guardar / Compartir mi tarjeta</button>
+    <div class="reto"><strong>Último paso — el más importante:</strong> lee tu número en voz alta a la persona de al lado. Un compromiso que alguien más conoce es un compromiso que se cumple.</div>
+    <canvas id="cardCanvas" width="1080" height="1350" style="display:none;"></canvas>
+  </div>
+
+  <footer>PLANIFICA Asesoría Financiera · Tus datos no salen de este dispositivo</footer>
+</div>
+
+<script>
+const CODE = '0707'; // código del facilitador (día del evento)
+const S = { grati:0, pctComp:50, react:null, isla:null, grupo:null, emerg:null, fuente:null,
+            ruta:null, base:0, pctAhorro:10, modoC:null, pctDic:10, cuota:0 };
+const fmt = n => 'S/ ' + Math.round(n).toLocaleString('es-PE');
+const PASOS = { s0:4, s1:12, s2:22, s3:32, pause:38, g1:50, g2:62, bridge:70, s4:86, s5:100 };
+const FASES = { s0:'Momento 1<br>Diagnóstico privado', s1:'Momento 1<br>Diagnóstico privado',
+  s2:'Momento 1<br>Diagnóstico privado', s3:'Momento 1<br>Diagnóstico privado',
+  pause:'En pausa<br>Trabajo de isla', g1:'Momento 2<br>Decisión de isla',
+  g2:'Momento 3<br>La emergencia', bridge:'Momento 3<br>La emergencia',
+  s4:'Momento 4<br>Mi compromiso', s5:'Momento 4<br>Mi compromiso' };
+
+function go(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  document.getElementById('bar').style.width = (PASOS[id]||0)+'%';
+  document.getElementById('faseLabel').innerHTML = FASES[id]||'';
+  if(id==='bridge') pintarJourney('journeyMini', false);
+  window.scrollTo(0,0);
+}
+function valGrati(){
+  const v = parseFloat(document.getElementById('inGrati').value);
+  if(!v || v<=0){ document.getElementById('inGrati').focus(); return; }
+  S.grati = v; updComp(); go('s2');
+}
+function updComp(){
+  S.pctComp = +document.getElementById('slComp').value;
+  document.getElementById('pctComp').textContent = S.pctComp+'%';
+  document.getElementById('montoComp').textContent = fmt(S.grati*S.pctComp/100);
+  document.getElementById('montoLibre').textContent = fmt(S.grati*(100-S.pctComp)/100);
+}
+
+/* Selección genérica: agrupa por 'grupo' de botones para permitir edición */
+function setSel(btn, grupoBtns, campo, valor){
+  S[campo] = valor;
+  // deseleccionar solo los botones hermanos del mismo grupo lógico
+  const parent = btn.parentElement;
+  if(grupoBtns==='g1grid'){ parent.querySelectorAll('.opt').forEach(o=>o.classList.remove('sel')); }
+  else {
+    // hermanos .opt contiguos dentro de la misma pantalla y mismo bloque
+    const screen = btn.closest('.screen');
+    screen.querySelectorAll('.opt').forEach(o=>{
+      if(o.dataset.g===grupoBtns) o.classList.remove('sel');
+    });
+    // marcar el grupo en dataset la primera vez
+    if(!btn.dataset.g){
+      // asignar dataset.g a todos los del mismo bloque (mismos onclick con el mismo grupo)
+      screen.querySelectorAll('.opt').forEach(o=>{
+        if(o.getAttribute('onclick') && o.getAttribute('onclick').includes("'"+grupoBtns+"'")) o.dataset.g = grupoBtns;
+      });
+      screen.querySelectorAll('.opt').forEach(o=>{ if(o.dataset.g===grupoBtns) o.classList.remove('sel'); });
+    }
+  }
+  btn.classList.add('sel');
+  // habilitar botones según pantalla
+  if(campo==='react') document.getElementById('btnS3').disabled = false;
+  if(S.isla && S.grupo) document.getElementById('btnG1').disabled = false;
+  if(S.emerg && S.fuente) document.getElementById('btnG2').disabled = false;
+}
+
+function valCode(){
+  const v = document.getElementById('inCode').value.trim();
+  if(v===CODE){ document.getElementById('codeErr').style.display='none'; go('g1'); }
+  else{ document.getElementById('codeErr').style.display='block'; }
+}
+
+function pintarJourney(elId, conCompromiso){
+  const rl = {A:'Dejarlo fluir en mi cuenta', B:'Dármelo como recompensa', C:'Apartar antes de gastar'};
+  let rows = [
+    ['Mi reacción privada', rl[S.react]||'—'],
+    ['Decisión de mi isla', (S.isla?S.isla+' — ':'')+(S.grupo||'—')],
+    ['La emergencia', S.emerg?(S.emerg[0]+' ('+S.emerg[1]+')'):'—'],
+    ['Cómo la resolvimos', S.fuente||'—']
+  ];
+  if(conCompromiso){ const d = commitData(); rows.push(['Mi compromiso', d.monto+' · desde '+d.cuando]); }
+  document.getElementById(elId).innerHTML = rows.map(r=>
+    '<div class="jrow"><span class="jk">'+r[0]+'</span><span class="jv">'+r[1]+'</span></div>').join('');
+}
+
+function calcRuta(){
+  const libre = S.grati*(100-S.pctComp)/100;
+  if(S.pctComp<=15) S.ruta='A';
+  else if(libre>=100) S.ruta='B';
+  else S.ruta='C';
+  const cfg = {
+    A:{t:'Tu gratificación sigue en tus manos.', d:'Define el porcentaje que moverás a tu fondo de emergencia el mismo día del abono, antes de que tu cerebro lo clasifique como gastable.', lbl:'De tu gratificación', base:S.grati},
+    B:{t:'Tu remanente es tu punto de partida.', d:'Una parte ya tiene destino y está bien. Pero el saldo libre que declaraste suele evaporarse en gasto hormiga. Ese saldo es tu fondo.', lbl:'De tu saldo libre ('+fmt(libre)+')', base:libre},
+    C:{t:'La emergencia no revisa tu historial.', d:'Esta gratificación ya está comprometida. Perfecto: tu compromiso empieza donde sí tienes control. Elige tu camino.'}
+  };
+  const c = cfg[S.ruta];
+  document.getElementById('rutaBadge').textContent = 'Ruta '+S.ruta;
+  document.getElementById('rutaTitle').textContent = c.t;
+  document.getElementById('rutaDesc').textContent = c.d;
+  document.getElementById('blockPct').style.display = (S.ruta==='C')?'none':'block';
+  document.getElementById('blockC').style.display = (S.ruta==='C')?'block':'none';
+  document.getElementById('btnCommit').disabled = (S.ruta==='C');
+  if(S.ruta!=='C'){ S.base = c.base; document.getElementById('lblBase').textContent = c.lbl; updAhorro(); }
+  go('s4');
+}
+function updAhorro(){
+  S.pctAhorro = +document.getElementById('slAhorro').value;
+  document.getElementById('pctAhorro').textContent = S.pctAhorro+'%';
+  document.getElementById('montoAhorro').textContent = fmt(S.base*S.pctAhorro/100);
+}
+function setModoC(btn,m){
+  S.modoC = m;
+  btn.closest('.screen').querySelectorAll('#blockC > .opt').forEach(o=>o.classList.remove('sel'));
+  btn.classList.add('sel');
+  document.getElementById('cDic').style.display = m==='dic'?'block':'none';
+  document.getElementById('cCuota').style.display = m==='cuota'?'block':'none';
+  document.getElementById('btnCommit').disabled = false;
+  if(m==='dic') updDic();
+}
+function updDic(){
+  S.pctDic = +document.getElementById('slDic').value;
+  document.getElementById('pctDic').textContent = S.pctDic+'%';
+  document.getElementById('montoDic').textContent = fmt(S.grati*S.pctDic/100);
+}
+function updCuota(){
+  S.cuota = parseFloat(document.getElementById('inCuota').value)||0;
+  document.getElementById('montoCuota').textContent = fmt(S.cuota)+' /mes';
+}
+function commitData(){
+  if(S.ruta==='A') return {monto:fmt(S.grati*S.pctAhorro/100), regla:S.pctAhorro+'% de mi gratificación, transferido el día del abono', cuando:'Julio 2026'};
+  if(S.ruta==='B') return {monto:fmt(S.base*S.pctAhorro/100), regla:S.pctAhorro+'% de mi saldo libre, apartado antes de gastarlo', cuando:'Julio 2026'};
+  if(S.modoC==='dic') return {monto:fmt(S.grati*S.pctDic/100), regla:S.pctDic+'% de mi gratificación de diciembre, decidido hoy', cuando:'Diciembre 2026'};
+  return {monto:fmt(S.cuota)+' /mes', regla:'La cuota que libero al cancelar mi deuda se vuelve ahorro', cuando:'Agosto 2026'};
+}
+
+async function genCard(){
+  if(S.ruta==='C' && !S.modoC){ return; }
+  if(S.ruta==='C' && S.modoC==='cuota' && S.cuota<=0){ document.getElementById('inCuota').focus(); return; }
+  const d = commitData();
+  try{ await document.fonts.load('600 150px Montserrat'); await document.fonts.load('300 44px Montserrat'); }catch(e){}
+  const cv = document.getElementById('cardCanvas'), x = cv.getContext('2d');
+  const g = x.createLinearGradient(0,0,1080,1350);
+  g.addColorStop(0,'#0E3470'); g.addColorStop(.6,'#144693'); g.addColorStop(1,'#1B57B0');
+  x.fillStyle=g; x.fillRect(0,0,1080,1350);
+  x.fillStyle='rgba(255,255,255,.08)';
+  for(let i=0;i<40;i++){ x.beginPath(); x.arc(80+((i*263)%920), 90+((i*517)%1170), 4, 0, 7); x.fill(); }
+  x.strokeStyle='#fff'; x.fillStyle='#fff'; x.lineWidth=4;
+  x.beginPath(); x.moveTo(120,190); x.lineTo(240,190); x.stroke();
+  [270,300,330].forEach(px=>{ x.beginPath(); x.arc(px,190,7,0,7); x.fill(); });
+  x.beginPath(); x.moveTo(360,175); x.lineTo(360,205); x.moveTo(345,190); x.lineTo(375,190); x.stroke();
+  x.fillStyle='#AFC8E8'; x.font='600 30px Montserrat';
+  x.fillText('MI COMPROMISO DE AHORRO', 120, 300);
+  x.fillStyle='#fff'; x.font='300 44px Montserrat';
+  x.fillText('El día que llegue la emergencia,', 120, 420);
+  x.fillText('yo ya habré llegado primero.', 120, 480);
+  x.fillStyle='#fff'; x.font='600 150px Montserrat';
+  x.fillText(d.monto, 120, 720);
+  x.fillStyle='#AFC8E8'; x.font='500 34px Montserrat';
+  const words = d.regla.split(' '); let l1='', l2='';
+  for(const w of words){ if((l1+' '+w).length<42 && !l2) l1=(l1+' '+w).trim(); else l2=(l2+' '+w).trim(); }
+  x.fillText(l1, 120, 820); if(l2) x.fillText(l2, 120, 868);
+  x.strokeStyle='rgba(255,255,255,.3)'; x.lineWidth=2;
+  x.beginPath(); x.moveTo(120,960); x.lineTo(960,960); x.stroke();
+  x.fillStyle='#fff'; x.font='600 36px Montserrat';
+  x.fillText('Inicio: '+d.cuando, 120, 1030);
+  x.fillStyle='rgba(255,255,255,.65)'; x.font='400 26px Montserrat';
+  x.fillText('Sellado el '+new Date().toLocaleDateString('es-PE',{day:'numeric',month:'long',year:'numeric'}), 120, 1085);
+  x.fillStyle='rgba(255,255,255,.5)'; x.font='500 20px Montserrat';
+  x.fillText('PLANIFICA · ACTIVACIÓN BIENESTAR FINANCIERO', 120, 1280);
+
+  const logo = new Image();
+  logo.onload = ()=>{
+    const ratio = logo.height/logo.width, lw = 220;
+    x.drawImage(logo, 740, 1180, lw, lw*ratio);
+    finalizar(d);
+  };
+  logo.onerror = ()=>finalizar(d);
+  logo.src = document.getElementById('logoImg').src;
+}
+function finalizar(d){
+  const cv = document.getElementById('cardCanvas');
+  document.getElementById('cardImg').src = cv.toDataURL('image/png');
+  const msg = { A:'Tu primera reacción fue dejarlo fluir en tu cuenta.', B:'Tu primera reacción fue dártelo como recompensa.', C:'Tu primera reacción ya apuntaba en esta dirección.' }[S.react] || '';
+  document.getElementById('contraste').textContent = msg + ' Ahora tienes un número decidido, escrito y con fecha. Esa es la diferencia.';
+  pintarJourney('journeyFull', true);
+  go('s5');
+}
+function guardar(){
+  const cv = document.getElementById('cardCanvas');
+  cv.toBlob(async blob=>{
+    if(!blob) return;
+    const file = new File([blob], 'PLANIFICA_MiCompromiso.png', {type:'image/png'});
+    if(navigator.canShare && navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file], title:'Mi Compromiso de Ahorro'}); return; }
+      catch(e){ if(e.name==='AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.download = file.name;
+    a.href = URL.createObjectURL(blob);
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
+}
+</script>
+</body>
+</html>
